@@ -54,3 +54,42 @@ def test_rank_players():
     result = rank_players(result)
     assert result["PLAYER"].tolist() == ["Player B", "Player C", "Player A", "Player E", "Player D"]
     assert result["RANK"].tolist() == [1, 2, 3, 4, 5]
+
+def test_single_punt():
+    data = pd.DataFrame({
+        "PTS_Z": [1.0],
+        "REB_Z": [1.0],
+        "AST_Z": [1.0],
+        "STL_Z": [1.0],
+        "BLK_Z": [1.0],
+        "3PM_Z": [1.0],
+        "FG%_Z": [1.0],
+        "FT%_Z": [1.0],
+        "TO_Z": [-2.0],
+    })
+
+    result = calculate_total_z_score(data, ["TO"])
+    assert result["TOTAL_Z"].iloc[0] == 8.0
+
+def test_double_punt():
+    data = pd.DataFrame({
+        "PTS_Z": [1.0],
+        "REB_Z": [1.0],
+        "AST_Z": [1.0],
+        "STL_Z": [1.0],
+        "BLK_Z": [1.0],
+        "3PM_Z": [1.0],
+        "FG%_Z": [1.0],
+        "FT%_Z": [-3.0],
+        "TO_Z": [-2.0],
+    })
+
+    result = calculate_total_z_score(data, ["FT%", "TO"])
+    assert result["TOTAL_Z"].iloc[0] == 7.0
+
+def test_maximum_punt_categories():
+    data = load_player_data("data/players.csv")
+    result = calculate_category_z_scores(data)
+    with pytest.raises(ValueError):
+        calculate_total_z_score(result, ["PTS", "REB", "AST"])
+       
